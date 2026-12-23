@@ -26,6 +26,7 @@ import logoDefault from '../assets/logo-color.png';
 import { getCountries, getStates, getCities } from '../data/locationData';
 import BottomSheet from './BottomSheet';
 import { agencyService } from '../services/agencyService';
+import { useAuth } from '../context/AuthContext';
 
 export default function OwnerDashboard({
   agency,
@@ -40,6 +41,8 @@ export default function OwnerDashboard({
 
   // Modales
   const [isEditAgencyOpen, setIsEditAgencyOpen] = useState(false);
+  const { user: authUser } = useAuth();
+  const isCoAdmin = authUser?.is_co_admin === true;
   const [isInviteAgentOpen, setIsInviteAgentOpen] = useState(false);
   const [isManagePlanOpen, setIsManagePlanOpen] = useState(false);
 
@@ -310,6 +313,7 @@ export default function OwnerDashboard({
           )}
         </div>
 
+        {!isCoAdmin && (
         <button
           type="button"
           style={styles.editProfileBtn}
@@ -318,6 +322,7 @@ export default function OwnerDashboard({
           <Pencil size={13} strokeWidth={2.2} />
           <span>Editar datos</span>
         </button>
+        )}
       </div>
 
       {/* =========================================================================
@@ -350,6 +355,7 @@ export default function OwnerDashboard({
                         : 'Activo'}
                 </span>
               </span>
+              {!isCoAdmin && (
               <button
                 type="button"
                 style={styles.planManageBtn}
@@ -357,6 +363,7 @@ export default function OwnerDashboard({
               >
                 <span>Detalles</span>
               </button>
+              )}
             </div>
           </div>
 
@@ -391,6 +398,7 @@ export default function OwnerDashboard({
           <h3 style={styles.sectionHeading}>
             Inspectores y Colegas <span>({safeAgents.length})</span>
           </h3>
+          {!isCoAdmin && (
           <button
             type="button"
             style={styles.inviteBtn}
@@ -407,11 +415,13 @@ export default function OwnerDashboard({
             <UserPlus size={13} strokeWidth={2.4} />
             <span>Invitar</span>
           </button>
+          )}
         </div>
 
         <div style={styles.teamListContainer}>
           {safeAgents.map((agent, index) => {
             const isOwner = agent.role === 'owner';
+            const isAgentCoAdmin = agent.isCoAdmin === true;
             const isPending = agent.status === 'invited';
             const isInactive = !isOwner && agent.access === 'inactive';
 
@@ -439,6 +449,8 @@ export default function OwnerDashboard({
                     <span style={styles.agentName}>{agent.name}</span>
                     {isOwner ? (
                       <span style={styles.ownerPill}>Owner</span>
+                    ) : isAgentCoAdmin ? (
+                      <span style={styles.ownerPill}>Admin</span>
                     ) : isPending ? (
                       <span style={styles.pendingPill}>Invitado</span>
                     ) : isInactive ? (

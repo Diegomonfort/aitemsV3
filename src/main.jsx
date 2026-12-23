@@ -7,6 +7,7 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import ToastContainer from './components/ToastContainer'
+import ForceUpdateGate from './components/ForceUpdateGate'
 
 // Detectar plataforma de Capacitor para aislamiento limpio entre iOS y Android
 if (typeof document !== 'undefined') {
@@ -21,6 +22,7 @@ createRoot(document.getElementById('root')).render(
       <ToastProvider>
         <App />
         <ToastContainer />
+        <ForceUpdateGate />
       </ToastProvider>
     </AuthProvider>
   </StrictMode>,
